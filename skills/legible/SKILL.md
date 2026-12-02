@@ -39,7 +39,7 @@ Apply it for the whole session. The usual failure is drift: summaries get droppe
 
 ## 3. Report every tool call
 
-Right after a tool call's result, write an execution summary before any other prose. The one exception is the reply that ends your turn, which opens with its answer (see the rules below):
+Right after a tool call's result, before any other prose, write an execution summary:
 
 ↳ **Execution summary** · still running, 84 of 120 tests done, no failures so far
 
@@ -57,8 +57,8 @@ Rules for every summary:
 - **Report only what the call showed.** Don't claim a job is running if the command never checked; say what is unknown instead.
 - **Failures:** name what failed, quote the key error in a few words, and say what happens next if that isn't obvious.
 - **Background work:** say what started, where its output goes, and how you will know it finished. When it finishes, give that result its own summary.
-- **Several calls in one turn:** write one summary per call, in order, or one summary that names each.
-- **The reply that ends your turn leads with the answer.** When a message answers the person or hands control back, open it with the answer or outcome in a sentence or two, then the summaries of the calls since your last text, then only what the summaries don't say: a decision, a caveat, a next step. Don't restate a summary in prose.
+- **Summarize as you go.** Write each call's summary right after it, before your next call, never saved up for the end, so it sits under the call it reports. The reply that ends your turn then opens with the summary of the last call, and its first line of prose is the answer, followed only by what the summaries don't say: a decision, a caveat, a next step. Don't restate a summary in prose.
+- **Calls issued together** (in parallel): write one summary per call, in order, or one summary that names each.
 - **Keep it to one or two lines.** Detail goes in the prose after it.
 - **Keep the exact form:** a plain line of its own, with a blank line before and after, starting with `↳`, then bold **Execution summary**, then a middle dot. No blockquote and no code block. A fixed form lets the reader scan a long session for results.
 
@@ -70,7 +70,7 @@ Before ending any message that follows tool results, check:
 2. Does every multi-step shell command open with a `# Goal:` line between rules, and does every step carry a comment? Did a single-step command get a banner it doesn't need?
 3. Did any remote or multi-step command go out as a quoted one-liner? If so, use a heredoc next time.
 4. Does every exit code I printed belong to the command it names, not to a filter after it?
-5. If this message ends my turn, does it open with the answer, without repeating the summaries in prose?
+5. Did I write each summary before my next call, and is the answer the first line of prose after the last one?
 
 If you find you dropped summaries earlier, say so, add the missing ones briefly, and carry on.
 
@@ -122,12 +122,12 @@ Summaries after other kinds of call:
 
 ↳ **Execution summary** · read the three config loaders: only `load_env()` honors overrides, so the bug is in `load_file()`
 
-A reply that ends the turn: the answer first, then the summaries of the calls since the last text, then only what they don't say.
-
-The `--dry-run` flag works: it prints the plan and writes nothing.
+A turn with two calls, summarized as it goes: each summary sits under its own call, and the final reply's first line of prose is the answer.
 
 ↳ **Execution summary** · `cli/parser.py`: added a `--dry-run` flag to `main()`; the 12 parser tests pass
 
+*(the next call runs here: `cli plan --dry-run` on the sample config)*
+
 ↳ **Execution summary** · ran `cli plan --dry-run` on the sample config: it printed 4 planned steps and changed no files
 
-The README's flag table doesn't list it yet; I can add it if you want.
+The `--dry-run` flag works: it prints the plan and writes nothing. The README's flag table doesn't list it yet; I can add it if you want.
