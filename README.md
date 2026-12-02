@@ -1,6 +1,6 @@
 # Legible
 
-**Make your agent's commands human readable and get a one-line summary of every tool call.**
+**Make your agent's commands human readable and get a one-line summary of each step of its work.**
 
 ![Claude Code skill and plugin](https://img.shields.io/badge/Claude%20Code-skill%20%26%20plugin-D97757.svg)
 ![Codex skill and plugin](https://img.shields.io/badge/Codex-skill%20%26%20plugin-10A37F.svg)
@@ -77,7 +77,7 @@ last log line: step 12 | loss 2.39 | 3.4 s/step
 
 - **Commands read as narration.** A multi-step command opens with its goal, set off by rule lines; every step gets a comment, one step per line, and remote work goes in a heredoc script instead of a quoted one-liner.
 - **Output explains itself.** Values are labeled, logs are filtered to the lines that matter, both outcomes of a check are stated, and secrets are never printed.
-- **Every tool call gets a summary.** Shell commands, file edits, calls to other services and subagents get one line each, labeled with what the call was for and saying what came back and what it means. Calls with one purpose share a line. The lines come together at the top of the agent's reply, where every interface shows them.
+- **Every tool call is summarized.** The agent reports its work in one line per step, about five a turn, each labeled with the step and saying what came back and what it means. Failures it fixed along the way are mentioned in their step's line; anything still broken, and anything changed outside the repo, gets a line of its own. The lines come together at the top of the agent's reply, where every interface shows them.
 - **It holds up in long sessions.** A short check before each reply catches dropped summaries, the usual way agents drift.
 - **It changes presentation only.** The agent runs the same commands and makes the same edits; only how they are written and reported changes.
 
@@ -198,7 +198,7 @@ Agents load a skill when its description matches the task, so in a long session 
 
 ```markdown
 ## Tool calls
-- Follow the legible skill for every tool call, all session (as a plugin it is named legible:legible). Load it before the first tool call; it covers every tool call with a plain line `↳ **<what the call was for>** · <what came back and what it means>`, collected at the top of the reply that ends the turn.
+- Follow the legible skill for every tool call, all session (as a plugin it is named legible:legible). Load it before the first tool call; it reports the turn's work in plain lines, one per step, `↳ **<step>** · <what came back and what it means>`, collected at the top of the reply that ends the turn.
 ```
 
 The pointer names the skill and its one-line format; the full rules stay in the skill, so updating the skill updates them.

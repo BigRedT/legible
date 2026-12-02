@@ -1,6 +1,6 @@
 ---
 name: legible
-description: How a coding agent presents its tool calls and their results so a human can follow the session without reading raw output. Shell commands are written as commented narration with labeled, filtered output, and every tool call is covered by a one-line "↳" summary, labeled with what the call was for and collected at the end of the reply, saying what came back, what changed and what it means. It changes presentation only, not what the agent does. Use this for every shell command, file edit or write, external service or MCP call, web fetch, subagent, and batch of file reads or searches, for the whole session, including short status checks and routine steps, even when nobody has mentioned it.
+description: How a coding agent presents its tool calls and their results so a human can follow the session without reading raw output. Shell commands are written as commented narration with labeled, filtered output, and every tool call is covered by a one-line "↳" summary per step of the work, about five a turn, labeled with the step and collected at the end of the reply, saying what came back, what changed and what it means. It changes presentation only, not what the agent does. Use this for every shell command, file edit or write, external service or MCP call, web fetch, subagent, and batch of file reads or searches, for the whole session, including short status checks and routine steps, even when nobody has mentioned it.
 ---
 
 # Legible
@@ -39,7 +39,7 @@ Apply it for the whole session. The usual failure is drift: summaries get droppe
 
 ## 3. Report every tool call
 
-Every tool call is covered by a summary line: `↳`, a bold label saying what the call was for, a middle dot, then what came back. The summaries go together at the top of the reply that ends your turn, before any other prose:
+Every tool call is covered by a summary line, one per step of the work: `↳`, a bold label naming the step, a middle dot, then what came back. The summaries go together at the top of the reply that ends your turn, before any other prose:
 
 ↳ **Run the test suite** · still running, 84 of 120 tests done, no failures so far
 
@@ -53,13 +53,15 @@ What it says depends on the kind of call:
 
 Rules for every summary:
 
-- **Label it with the purpose.** The bold label says, in a few words, what the call was for. For a single call, reuse the description the tool shows for it (for a shell command, the description you gave it) word for word, so the person can match the line to the collapsed call. For a group, name what the group did.
-- **One summary per purpose.** Calls that serve one purpose share a line: the reads and searches behind one question, the edits that make one change. A call that fails, changes something outside the repo, or decides the next step gets a line of its own.
-- **Every tool call is covered,** alone or in a group. That includes routine checks, calls that return nothing ("no output; the file was written") and calls that fail. A missing summary leaves the person guessing whether the step worked.
+- **One line per step, about five a turn.** A step is a piece of the work as the person would name it, not a tool call: the reads behind one question, the edits that make one change, the tries it took to get a render working. If you have more than about five lines, merge steps. This is a target, not a cap: a long turn may need a few more, but never one line per call.
+- **Label it with the step.** The bold label names the step in a few words ("Re-render the image"). When a step is a single call, reuse the description the tool shows for it (for a shell command, the description you gave it) word for word, so the person can match the line to the collapsed call.
+- **Fold in failures you fixed.** A failure you worked around in the same turn goes in its step's line, in a few words ("after two failed tries: a missing browser build, then a wrong binary name"). A failure still standing at the end of the turn gets a line of its own.
+- **Outside changes get their own line.** A push, a filed issue, a sent message or a deploy stays apart from other steps: it changes things beyond the repo and is the hardest for the person to see.
+- **Every tool call is covered** by some step's line. That includes routine checks, calls that return nothing ("no output; the file was written") and calls that fail. A missing summary leaves the person guessing whether the step worked.
 - **Report only what the call showed.** Don't claim a job is running if the command never checked; say what is unknown instead.
 - **Failures:** name what failed, quote the key error in a few words, and say what happens next if that isn't obvious.
 - **Background work:** say what started, where its output goes, and how you will know it finished. When it finishes, give that result its own summary.
-- **Collect them in your final reply.** Many interfaces show only the reply that ends your turn and fold any text written between calls into the collapsed tool calls, so a summary written mid-turn may never be seen. Open the final reply with the summaries of every tool call since the person's last message, in the order the calls ran, then give the answer as the first line of prose, followed only by what the summaries don't say: a decision, a caveat, a next step. Don't restate a summary in prose.
+- **Collect them in your final reply.** Many interfaces show only the reply that ends your turn and fold any text written between calls into the collapsed tool calls, so a summary written mid-turn may never be seen. Open the final reply with the step summaries for everything since the person's last message, in the order the steps ran, then give the answer as the first line of prose, followed only by what the summaries don't say: a decision, a caveat, a next step. Don't restate a summary in prose.
 - **Don't summarize between calls.** A reader who sees everything would get each summary twice. Between calls, say in at most a short line what you're doing next; during a long wait, a one-line progress note is fine.
 - **Keep it to one or two lines.** Detail goes in the prose after it.
 - **Keep the exact form:** a plain line of its own, with a blank line before and after: `↳`, the label in bold, a middle dot, the result. No blockquote and no code block. The `↳` is the fixed marker that lets the reader scan and search a long session for results.
@@ -68,11 +70,11 @@ Rules for every summary:
 
 Before ending any message that follows tool results, check:
 
-1. Does this reply cover every tool call since the person's last message, one line per purpose, each labeled with what its calls were for?
+1. Does this reply cover every tool call since the person's last message, in about five lines, one per step, with fixed failures folded in and outside changes on their own lines?
 2. Does every multi-step shell command open with a `# Goal:` line between rules, and does every step carry a comment? Did a single-step command get a banner it doesn't need?
 3. Did any remote or multi-step command go out as a quoted one-liner? If so, use a heredoc next time.
 4. Does every exit code I printed belong to the command it names, not to a filter after it?
-5. Do the summaries open this reply in the order the calls ran, with none written between calls, and is the answer the first line of prose after them?
+5. Do the summaries open this reply in the order the steps ran, with none written between calls, and is the answer the first line of prose after them?
 
 If you find you dropped summaries earlier, say so, add the missing ones briefly, and carry on.
 
@@ -124,7 +126,9 @@ Summaries after other kinds of call:
 
 ↳ **Read the three config loaders** · only `load_env()` honors overrides, so the bug is in `load_file()`
 
-The reply that ends a turn with four calls: the two reads share a line because they answer one question, then one line per remaining purpose, in the order the calls ran, then the answer.
+↳ **Re-render the image** · same 2400×1888 size as before, after two failed tries: a missing browser build, then a wrong binary name
+
+The reply that ends a turn with four calls: the two reads are one step because they answer one question, then one line per remaining step, in the order the steps ran, then the answer.
 
 ↳ **Read the parser and its tests** · `main()` builds every flag in one place, and no test covers a dry run
 
