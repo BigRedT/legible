@@ -9,12 +9,15 @@ A person follows a coding agent's work through its tool calls and what comes bac
 
 This skill changes how tool calls and results are presented, not what the agent does: run the same commands, edits and checks you would anyway, written and reported so a person can follow them.
 
+It covers the commands you run and how you report them, not code you write to files. A script, config or test you save follows the project's own comment conventions; don't narrate it step by step.
+
 Apply it for the whole session. The usual failure is drift: summaries get dropped on quick status checks, on background jobs, on calls to other services, and late in long sessions, exactly when the person relies on them most.
 
 ## 1. Write shell commands as narration
 
 - **Open with the goal, set off by rules.** When a command has more than one step, it starts with a `# Goal:` comment between two comment lines of `─`, each about as long as the goal line, so the goal stands out from the step comments (see the example below). The goal is one sentence saying what the whole command is for, as an outcome a person cares about, not a list of the steps. The step comments say how; the goal says why the command exists, so a reader who stops there still knows what it was for.
-- **Comment every step.** A short `#` line above each step says what it does and why. Someone reading only the comments should understand the plan. Comment the steps inside heredocs and inline scripts too. Where shell syntax decides what runs, say it in words: "If the copy worked" for a trailing `&&`, "detached" for a trailing `&`.
+- **Keep short commands short.** A step is an action with its own purpose; the `echo` lines that print its result belong to it. A single step, such as one check or one read, gets a one-line comment saying what it is for, with no goal banner and no numbering.
+- **Comment every step.** A short `#` line above each step says what it does and why. Someone reading only the comments should understand the plan. Comment the steps inside heredocs and inline scripts you run too; a heredoc that writes a file is code you save, so it follows the project's conventions instead. Where shell syntax decides what runs, say it in words: "If the copy worked" for a trailing `&&`, "detached" for a trailing `&`.
 - **Leave a blank line between sections.** Put an empty line before each commented step or section, including the first one inside a heredoc, so every comment visibly heads its own block.
 - **Number the steps** when a command has three or more, so the comments read as a plan.
 - **One step per line.** Avoid long `&&` or `;` chains on one line; break them across lines.
@@ -29,12 +32,14 @@ Apply it for the whole session. The usual failure is drift: summaries get droppe
 
 - **Label what you print.** Write `echo "tests passed: $n of 120"`, not a bare number. Head each section of output (`echo "----- last 20 log lines"`).
 - **Print the answer, not the haystack.** Show counts, states and the few lines that matter, filtered with `grep` and capped with `head` or `tail`. From JSON, print the fields you need by name.
+- **Don't filter away a failure.** A filter cuts what you see, not only what the person sees. Send errors through it too (`2>&1`), and treat a filter that matches nothing as unknown, not as success: look at the last lines unfiltered before concluding.
+- **Print the command's own exit code.** After `cmd | tail`, `$?` is `tail`'s status, so a failed `cmd` shows 0. After `cmd | head`, a `cmd` that succeeded can show 141 (killed when `head` stopped reading), and `set -o pipefail` reports that as a failure. Capture first, then filter: `out=$(cmd 2>&1)`, then `status=$?` on the next line, then print the status and filter `"$out"`. In bash, `${PIPESTATUS[0]}` right after the pipeline also works when the filter reads all its input (`tail`, `grep` without `-m` or `-q`).
 - **Label both outcomes of a check.** Print "result.json: present" or "result.json: not yet", not a bare path in one case and a message in the other.
 - **Keep secrets out of the output.** For keys, tokens and passwords, print the name and whether it is set, not the value.
 
 ## 3. Report every tool call
 
-Right after a tool call's result, before any other prose, write an execution summary:
+Right after a tool call's result, write an execution summary before any other prose. The one exception is the reply that ends your turn, which opens with its answer (see the rules below):
 
 ↳ **Execution summary** · still running, 84 of 120 tests done, no failures so far
 
@@ -53,6 +58,7 @@ Rules for every summary:
 - **Failures:** name what failed, quote the key error in a few words, and say what happens next if that isn't obvious.
 - **Background work:** say what started, where its output goes, and how you will know it finished. When it finishes, give that result its own summary.
 - **Several calls in one turn:** write one summary per call, in order, or one summary that names each.
+- **The reply that ends your turn leads with the answer.** When a message answers the person or hands control back, open it with the answer or outcome in a sentence or two, then the summaries of the calls since your last text, then only what the summaries don't say: a decision, a caveat, a next step. Don't restate a summary in prose.
 - **Keep it to one or two lines.** Detail goes in the prose after it.
 - **Keep the exact form:** a plain line of its own, with a blank line before and after, starting with `↳`, then bold **Execution summary**, then a middle dot. No blockquote and no code block. A fixed form lets the reader scan a long session for results.
 
@@ -61,8 +67,10 @@ Rules for every summary:
 Before ending any message that follows tool results, check:
 
 1. Does every tool call since my last message have an execution summary (reads and searches may share one)?
-2. Does every multi-step shell command open with a `# Goal:` line between rules, and does every step carry a comment?
+2. Does every multi-step shell command open with a `# Goal:` line between rules, and does every step carry a comment? Did a single-step command get a banner it doesn't need?
 3. Did any remote or multi-step command go out as a quoted one-liner? If so, use a heredoc next time.
+4. Does every exit code I printed belong to the command it names, not to a filter after it?
+5. If this message ends my turn, does it open with the answer, without repeating the summaries in prose?
 
 If you find you dropped summaries earlier, say so, add the missing ones briefly, and carry on.
 
@@ -113,3 +121,13 @@ Summaries after other kinds of call:
 ↳ **Execution summary** · created issue "Retry dropped uploads" (#482) in the team tracker, assigned to nobody yet
 
 ↳ **Execution summary** · read the three config loaders: only `load_env()` honors overrides, so the bug is in `load_file()`
+
+A reply that ends the turn: the answer first, then the summaries of the calls since the last text, then only what they don't say.
+
+The `--dry-run` flag works: it prints the plan and writes nothing.
+
+↳ **Execution summary** · `cli/parser.py`: added a `--dry-run` flag to `main()`; the 12 parser tests pass
+
+↳ **Execution summary** · ran `cli plan --dry-run` on the sample config: it printed 4 planned steps and changed no files
+
+The README's flag table doesn't list it yet; I can add it if you want.
