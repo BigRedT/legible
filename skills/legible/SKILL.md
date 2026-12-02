@@ -1,6 +1,6 @@
 ---
 name: legible
-description: How a coding agent presents its tool calls and their results so a human can follow the session without reading raw output. Shell commands are written as commented narration with labeled, filtered output, and every tool call (or batch of reads) is followed by a "↳ Execution summary" line saying what came back, what changed and what it means. It changes presentation only, not what the agent does. Use this for every shell command, file edit or write, external service or MCP call, web fetch, subagent, and batch of file reads or searches, for the whole session, including short status checks and routine steps, even when nobody has mentioned it.
+description: How a coding agent presents its tool calls and their results so a human can follow the session without reading raw output. Shell commands are written as commented narration with labeled, filtered output, and every tool call is covered by a one-line "↳" summary, labeled with what the call was for and collected at the end of the reply, saying what came back, what changed and what it means. It changes presentation only, not what the agent does. Use this for every shell command, file edit or write, external service or MCP call, web fetch, subagent, and batch of file reads or searches, for the whole session, including short status checks and routine steps, even when nobody has mentioned it.
 ---
 
 # Legible
@@ -26,7 +26,7 @@ Apply it for the whole session. The usual failure is drift: summaries get droppe
 - **Use a heredoc script for remote or multi-step work**, not a quoted one-liner with escaped quotes: `ssh host bash -s <<'EOF'`. Quote the delimiter so variables expand on the remote side, and nest a different one (`<<'PY'`) for an inner script. The comment above each heredoc says where its code runs and which marker ends it: "run the rest on the GPU machine (up to EOF)".
 - **Make waiting loops readable.** Say in a comment what ends the loop, and finish with a labeled line giving the outcome and the time.
 - **One purpose per command.** If a command does several unrelated things, split it or head each part with a comment.
-- **Describe it plainly.** If your tool asks for a short description of each command, say in plain words what it does ("Copy the code to the GPU machine and start training"). Don't repeat the command text.
+- **Describe it plainly.** If your tool asks for a short description of each command, say in plain words what it does ("Copy the code to the GPU machine and start training"). Don't repeat the command text. The description doubles as the label of the command's summary line.
 
 ## 2. Make command output readable on its own
 
@@ -39,9 +39,9 @@ Apply it for the whole session. The usual failure is drift: summaries get droppe
 
 ## 3. Report every tool call
 
-Right after a tool call's result, before any other prose, write an execution summary:
+Every tool call is covered by a summary line: `↳`, a bold label saying what the call was for, a middle dot, then what came back. The summaries go together at the top of the reply that ends your turn, before any other prose:
 
-↳ **Execution summary** · still running, 84 of 120 tests done, no failures so far
+↳ **Run the test suite** · still running, 84 of 120 tests done, no failures so far
 
 What it says depends on the kind of call:
 
@@ -49,28 +49,30 @@ What it says depends on the kind of call:
 - **File edits and writes:** what changed and where (file, function or section), and the test or format result if one ran. Several edits that make one change share one summary.
 - **External services and MCP tools** (notes, chat, issue trackers, cloud APIs, web fetches): what was created, changed or found, with its title, link or ID. These results are the hardest for the person to see, and they change things outside the repo.
 - **Subagents:** what the agent concluded, and what you have not verified yourself.
-- **Reads and searches:** one summary per batch, saying what you learned that matters ("read the three test helpers: only `make_client()` sets a timeout"). Don't write one after every file read; that buries the summaries that matter.
+- **Reads and searches:** what you learned that matters ("only `make_client()` sets a timeout"), not what you opened.
 
 Rules for every summary:
 
-- **Every tool call is covered,** alone or in a batch. That includes routine checks, calls that return nothing ("no output; the file was written") and calls that fail. A missing summary leaves the person guessing whether the step worked.
+- **Label it with the purpose.** The bold label says, in a few words, what the call was for. For a single call, reuse the description the tool shows for it (for a shell command, the description you gave it) word for word, so the person can match the line to the collapsed call. For a group, name what the group did.
+- **One summary per purpose.** Calls that serve one purpose share a line: the reads and searches behind one question, the edits that make one change. A call that fails, changes something outside the repo, or decides the next step gets a line of its own.
+- **Every tool call is covered,** alone or in a group. That includes routine checks, calls that return nothing ("no output; the file was written") and calls that fail. A missing summary leaves the person guessing whether the step worked.
 - **Report only what the call showed.** Don't claim a job is running if the command never checked; say what is unknown instead.
 - **Failures:** name what failed, quote the key error in a few words, and say what happens next if that isn't obvious.
 - **Background work:** say what started, where its output goes, and how you will know it finished. When it finishes, give that result its own summary.
-- **Summarize as you go.** Write each call's summary right after it, before your next call, never saved up for the end, so it sits under the call it reports. The reply that ends your turn then opens with the summary of the last call, and its first line of prose is the answer, followed only by what the summaries don't say: a decision, a caveat, a next step. Don't restate a summary in prose.
-- **Calls issued together** (in parallel): write one summary per call, in order, or one summary that names each.
+- **Collect them in your final reply.** Many interfaces show only the reply that ends your turn and fold any text written between calls into the collapsed tool calls, so a summary written mid-turn may never be seen. Open the final reply with the summaries of every tool call since the person's last message, in the order the calls ran, then give the answer as the first line of prose, followed only by what the summaries don't say: a decision, a caveat, a next step. Don't restate a summary in prose.
+- **Don't summarize between calls.** A reader who sees everything would get each summary twice. Between calls, say in at most a short line what you're doing next; during a long wait, a one-line progress note is fine.
 - **Keep it to one or two lines.** Detail goes in the prose after it.
-- **Keep the exact form:** a plain line of its own, with a blank line before and after, starting with `↳`, then bold **Execution summary**, then a middle dot. No blockquote and no code block. A fixed form lets the reader scan a long session for results.
+- **Keep the exact form:** a plain line of its own, with a blank line before and after: `↳`, the label in bold, a middle dot, the result. No blockquote and no code block. The `↳` is the fixed marker that lets the reader scan and search a long session for results.
 
 ## 4. Check before you send
 
 Before ending any message that follows tool results, check:
 
-1. Does every tool call since my last message have an execution summary (reads and searches may share one)?
+1. Does this reply cover every tool call since the person's last message, one line per purpose, each labeled with what its calls were for?
 2. Does every multi-step shell command open with a `# Goal:` line between rules, and does every step carry a comment? Did a single-step command get a banner it doesn't need?
 3. Did any remote or multi-step command go out as a quoted one-liner? If so, use a heredoc next time.
 4. Does every exit code I printed belong to the command it names, not to a filter after it?
-5. Did I write each summary before my next call, and is the answer the first line of prose after the last one?
+5. Do the summaries open this reply in the order the calls ran, with none written between calls, and is the answer the first line of prose after them?
 
 If you find you dropped summaries earlier, say so, add the missing ones briefly, and carry on.
 
@@ -106,7 +108,7 @@ echo "last log line: $(tail -1 train.log)"
 EOF
 ```
 
-↳ **Execution summary** · code synced and training started (pid 48213): after 90 s it's at step 12, loss 2.39 at 3.4 s per step, with no tracebacks in the log
+↳ **Copy the code to the GPU machine and start training** · synced, and training started (pid 48213): after 90 s it's at step 12, loss 2.39 at 3.4 s per step, with no tracebacks in the log
 
 The same command written the hard-to-read way:
 
@@ -116,18 +118,18 @@ rsync -az --exclude .git --exclude .venv --exclude checkpoints ./ gpu-box:sft/ &
 
 Summaries after other kinds of call:
 
-↳ **Execution summary** · `cli/parser.py`: added a `--dry-run` flag to `main()`; the 12 parser tests pass
+↳ **Add a --dry-run flag** · `cli/parser.py`: added it to `main()`; the 12 parser tests pass
 
-↳ **Execution summary** · created issue "Retry dropped uploads" (#482) in the team tracker, assigned to nobody yet
+↳ **File the upload-retry issue** · created "Retry dropped uploads" (#482) in the team tracker, assigned to nobody yet
 
-↳ **Execution summary** · read the three config loaders: only `load_env()` honors overrides, so the bug is in `load_file()`
+↳ **Read the three config loaders** · only `load_env()` honors overrides, so the bug is in `load_file()`
 
-A turn with two calls, summarized as it goes: each summary sits under its own call, and the final reply's first line of prose is the answer.
+The reply that ends a turn with four calls: the two reads share a line because they answer one question, then one line per remaining purpose, in the order the calls ran, then the answer.
 
-↳ **Execution summary** · `cli/parser.py`: added a `--dry-run` flag to `main()`; the 12 parser tests pass
+↳ **Read the parser and its tests** · `main()` builds every flag in one place, and no test covers a dry run
 
-*(the next call runs here: `cli plan --dry-run` on the sample config)*
+↳ **Add a --dry-run flag** · `cli/parser.py`: added it to `main()`; the 12 parser tests pass
 
-↳ **Execution summary** · ran `cli plan --dry-run` on the sample config: it printed 4 planned steps and changed no files
+↳ **Dry-run the sample config** · it printed 4 planned steps and changed no files
 
 The `--dry-run` flag works: it prints the plan and writes nothing. The README's flag table doesn't list it yet; I can add it if you want.

@@ -1,6 +1,6 @@
 # Legible
 
-**Make your agent's commands human readable and get an execution summary after every tool call.**
+**Make your agent's commands human readable and get a one-line summary of every tool call.**
 
 ![Claude Code skill and plugin](https://img.shields.io/badge/Claude%20Code-skill%20%26%20plugin-D97757.svg)
 ![Codex skill and plugin](https://img.shields.io/badge/Codex-skill%20%26%20plugin-10A37F.svg)
@@ -12,7 +12,7 @@ When a coding agent works, it runs dozens of commands and edits, calls other ser
 
 In one command, the agent copies training code to a GPU machine, starts the run and checks on it.
 
-![The same command without and with Legible, side by side: a dense one-liner with unlabeled output, then a commented script with labeled output and an execution summary, with notes marking each difference](assets/before-after.png)
+![The same command without and with Legible, side by side: a dense one-liner with unlabeled output, then a commented script with labeled output and a one-line summary, with notes marking each difference](assets/before-after.png)
 
 With Legible, you can read the comments alone and know the plan, read the output alone and know the state, or read just the summary.
 
@@ -69,7 +69,7 @@ tracebacks in log: 0
 last log line: step 12 | loss 2.39 | 3.4 s/step
 ```
 
-↳ **Execution summary** · code synced and training started (pid 48213): after 90 s it's at step 12, loss 2.39 at 3.4 s per step, with no tracebacks in the log
+↳ **Copy the code to the GPU machine and start training** · synced, and training started (pid 48213): after 90 s it's at step 12, loss 2.39 at 3.4 s per step, with no tracebacks in the log
 
 </details>
 
@@ -77,7 +77,7 @@ last log line: step 12 | loss 2.39 | 3.4 s/step
 
 - **Commands read as narration.** A multi-step command opens with its goal, set off by rule lines; every step gets a comment, one step per line, and remote work goes in a heredoc script instead of a quoted one-liner.
 - **Output explains itself.** Values are labeled, logs are filtered to the lines that matter, both outcomes of a check are stated, and secrets are never printed.
-- **Every tool call ends with a summary.** Shell commands, file edits, calls to other services and subagents each get one line saying what came back and what it means. A batch of reads shares one.
+- **Every tool call gets a summary.** Shell commands, file edits, calls to other services and subagents get one line each, labeled with what the call was for and saying what came back and what it means. Calls with one purpose share a line. The lines come together at the top of the agent's reply, where every interface shows them.
 - **It holds up in long sessions.** A short check before each reply catches dropped summaries, the usual way agents drift.
 - **It changes presentation only.** The agent runs the same commands and makes the same edits; only how they are written and reported changes.
 
@@ -85,13 +85,13 @@ last log line: step 12 | loss 2.39 | 3.4 s/step
 
 With the skill, a stretch of work reads like a log you can scan:
 
-↳ **Execution summary** · read the three config loaders: only `load_env()` honors overrides, so the bug is in `load_file()`
+↳ **Read the three config loaders** · only `load_env()` honors overrides, so the bug is in `load_file()`
 
-↳ **Execution summary** · `cli/parser.py`: added a `--dry-run` flag to `main()`; the 12 parser tests pass
+↳ **Add a --dry-run flag** · `cli/parser.py`: added it to `main()`; the 12 parser tests pass
 
-↳ **Execution summary** · full test suite: 1,204 passed, 3 skipped, none failed
+↳ **Run the full test suite** · 1,204 passed, 3 skipped, none failed
 
-↳ **Execution summary** · created issue "Retry dropped uploads" (#482) in the team tracker, assigned to nobody yet
+↳ **File the upload-retry issue** · created "Retry dropped uploads" (#482) in the team tracker, assigned to nobody yet
 
 The full rules are in [skills/legible/SKILL.md](skills/legible/SKILL.md). The root `SKILL.md` links to that same file for existing plain-skill installs.
 
@@ -198,7 +198,7 @@ Agents load a skill when its description matches the task, so in a long session 
 
 ```markdown
 ## Tool calls
-- Follow the legible skill for every tool call, all session (as a plugin it is named legible:legible). Load it before the first tool call; it ends each tool call with a plain line `↳ **Execution summary** · <what came back and what it means>`.
+- Follow the legible skill for every tool call, all session (as a plugin it is named legible:legible). Load it before the first tool call; it covers every tool call with a plain line `↳ **<what the call was for>** · <what came back and what it means>`, collected at the top of the reply that ends the turn.
 ```
 
 The pointer names the skill and its one-line format; the full rules stay in the skill, so updating the skill updates them.
