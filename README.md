@@ -73,8 +73,9 @@ last log line: step 12 | loss 2.39 | 3.4 s/step
 
 - **Commands read as narration.** Every step gets a comment, numbered when there are several, one step per line; a long command whose steps don't make its purpose plain opens with a `# Goal:` line; and remote work goes in a heredoc script instead of a quoted one-liner.
 - **Output explains itself.** Values are labeled, logs are filtered to the lines that matter, both outcomes of a check are stated, and secrets are never printed.
+- **Failures stay visible.** Filters never hide an error, and the exit code printed is the command's own, not that of a `tail` or `grep` after it.
 - **It holds up in long sessions.** A short check before each command catches the usual drift back to dense one-liners.
-- **It changes presentation only.** The agent runs the same commands; only how they are written changes. It adds no summaries to the agent's replies.
+- **It changes presentation only.** The agent runs the same commands; only how they are written changes. It adds no summaries to the agent's replies, and it covers the commands the agent runs, not the scripts or code it saves to files.
 
 The full rules are in [skills/legible/SKILL.md](skills/legible/SKILL.md). The root `SKILL.md` links to that same file for existing plain-skill installs.
 
@@ -115,7 +116,7 @@ git clone https://github.com/BigRedT/legible ~/.claude/skills/legible
 git -C ~/.claude/skills/legible pull
 ```
 
-For a single repository, copy `SKILL.md` to `.claude/skills/legible/SKILL.md` inside it.
+For a single repository, copy `skills/legible/SKILL.md` to `.claude/skills/legible/SKILL.md` inside it.
 
 ### Codex
 
@@ -157,7 +158,7 @@ git clone https://github.com/BigRedT/legible ~/.agents/skills/legible
 git -C ~/.agents/skills/legible pull
 ```
 
-For a single repository, copy `SKILL.md` to `.agents/skills/legible/SKILL.md` inside it.
+For a single repository, copy `skills/legible/SKILL.md` to `.agents/skills/legible/SKILL.md` inside it.
 
 ### Both agents, one copy
 
