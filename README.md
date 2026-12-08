@@ -1,20 +1,20 @@
 # Legible
 
-**Make your agent's commands human readable and get a one-line summary of each step of its work.**
+**Make your agent's shell commands human readable.**
 
 ![Claude Code skill and plugin](https://img.shields.io/badge/Claude%20Code-skill%20%26%20plugin-D97757.svg)
 ![Codex skill and plugin](https://img.shields.io/badge/Codex-skill%20%26%20plugin-10A37F.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-When a coding agent works, it runs dozens of commands and edits, calls other services and hands work to subagents. You see a stream of dense one-liners and unlabeled output, and the agent rarely says what each result meant. This skill, for [Claude Code](https://claude.com/claude-code) and [Codex](https://developers.openai.com/codex), makes the agent narrate its work: commands read like a commented script, output explains itself, and every tool call ends with a one-line summary of what came back.
+When a coding agent works, it runs dozens of shell commands. You see a stream of dense one-liners and unlabeled output. This skill, for [Claude Code](https://claude.com/claude-code) and [Codex](https://developers.openai.com/codex), makes those commands readable: they read like a commented script, and their output explains itself. It adds nothing to the agent's replies.
 
 ## Before and after
 
 In one command, the agent copies training code to a GPU machine, starts the run and checks on it.
 
-![The same command without and with Legible, side by side: a dense one-liner with unlabeled output, then a commented script with labeled output and a one-line summary, with notes marking each difference](assets/before-after.png)
+![The same command without and with Legible, side by side: a dense one-liner with unlabeled output, then a commented script with labeled output, with notes marking each difference](assets/before-after.png)
 
-With Legible, you can read the comments alone and know the plan, read the output alone and know the state, or read just the summary.
+With Legible, you can read the comments alone and know the plan, or read the output alone and know the state.
 
 <details>
 <summary>The same example as text</summary>
@@ -69,29 +69,14 @@ tracebacks in log: 0
 last log line: step 12 | loss 2.39 | 3.4 s/step
 ```
 
-↳ **Copy the code to the GPU machine and start training** · synced, and training started (pid 48213): after 90 s it's at step 12, loss 2.39 at 3.4 s per step, with no tracebacks in the log
-
 </details>
 
 ## What it does
 
 - **Commands read as narration.** A multi-step command opens with its goal, set off by rule lines; every step gets a comment, one step per line, and remote work goes in a heredoc script instead of a quoted one-liner.
 - **Output explains itself.** Values are labeled, logs are filtered to the lines that matter, both outcomes of a check are stated, and secrets are never printed.
-- **Every tool call is summarized.** The agent reports its work in one line per step, about five a turn, each labeled with the step and saying what came back and what it means. Failures it fixed along the way are mentioned in their step's line; anything still broken, and anything changed outside the repo, gets a line of its own. The lines come together at the top of the agent's reply, where every interface shows them.
-- **It holds up in long sessions.** A short check before each reply catches dropped summaries, the usual way agents drift.
-- **It changes presentation only.** The agent runs the same commands and makes the same edits; only how they are written and reported changes.
-
-## A session at a glance
-
-With the skill, a stretch of work reads like a log you can scan:
-
-↳ **Read the three config loaders** · only `load_env()` honors overrides, so the bug is in `load_file()`
-
-↳ **Add a --dry-run flag** · `cli/parser.py`: added it to `main()`; the 12 parser tests pass
-
-↳ **Run the full test suite** · 1,204 passed, 3 skipped, none failed
-
-↳ **File the upload-retry issue** · created "Retry dropped uploads" (#482) in the team tracker, assigned to nobody yet
+- **It holds up in long sessions.** A short check before each command catches the usual drift back to dense one-liners.
+- **It changes presentation only.** The agent runs the same commands; only how they are written changes. It adds no summaries to the agent's replies.
 
 The full rules are in [skills/legible/SKILL.md](skills/legible/SKILL.md). The root `SKILL.md` links to that same file for existing plain-skill installs.
 
@@ -194,14 +179,14 @@ For a plain-skill checkout, pull the latest version; its existing folder name ca
 
 ## Make it always on
 
-Agents load a skill when its description matches the task, so in a long session an agent can drift and stop applying it. To make it apply to every tool call, add a pointer to the instructions file your agent reads at the start of every session: `~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex.
+Agents load a skill when its description matches the task, so in a long session an agent can drift and stop applying it. To make it apply to every command, add a pointer to the instructions file your agent reads at the start of every session: `~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex.
 
 ```markdown
 ## Tool calls
-- Follow the legible skill for every tool call, all session (as a plugin it is named legible:legible). Load it before the first tool call; it reports the turn's work in plain lines, one per step, `↳ **<step>** · <what came back and what it means>`, collected at the top of the reply that ends the turn.
+- Follow the legible skill for every shell command, all session (as a plugin it is named legible:legible). Load it before the first command; it writes multi-step commands as a `# Goal:` line plus commented steps, with labeled output.
 ```
 
-The pointer names the skill and its one-line format; the full rules stay in the skill, so updating the skill updates them.
+The pointer names the skill and its core format; the full rules stay in the skill, so updating the skill updates them.
 
 ## Changing the skill
 
