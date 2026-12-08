@@ -36,9 +36,7 @@ What is 48213? Is 0 good or bad? You have to decode the command to find out, and
 **With Legible**
 
 ```bash
-# ─────────────────────────────────────────────────────────────────
 # Goal: start training on the GPU machine and check it runs cleanly
-# ─────────────────────────────────────────────────────────────────
 
 # The GPU machine
 HOST=gpu-box
@@ -73,7 +71,7 @@ last log line: step 12 | loss 2.39 | 3.4 s/step
 
 ## What it does
 
-- **Commands read as narration.** A multi-step command opens with its goal, set off by rule lines; every step gets a comment, one step per line, and remote work goes in a heredoc script instead of a quoted one-liner.
+- **Commands read as narration.** Every step gets a comment, numbered when there are several, one step per line; a long command whose steps don't make its purpose plain opens with a `# Goal:` line; and remote work goes in a heredoc script instead of a quoted one-liner.
 - **Output explains itself.** Values are labeled, logs are filtered to the lines that matter, both outcomes of a check are stated, and secrets are never printed.
 - **It holds up in long sessions.** A short check before each command catches the usual drift back to dense one-liners.
 - **It changes presentation only.** The agent runs the same commands; only how they are written changes. It adds no summaries to the agent's replies.
@@ -183,7 +181,7 @@ Agents load a skill when its description matches the task, so in a long session 
 
 ```markdown
 ## Tool calls
-- Follow the legible skill for every shell command, all session (as a plugin it is named legible:legible). Load it before the first command; it writes multi-step commands as a `# Goal:` line plus commented steps, with labeled output.
+- Follow the legible skill for every shell command, all session (as a plugin it is named legible:legible). Load it before the first command; it writes commands as commented, numbered steps, with labeled output.
 ```
 
 The pointer names the skill and its core format; the full rules stay in the skill, so updating the skill updates them.

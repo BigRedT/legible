@@ -1,6 +1,6 @@
 ---
 name: legible
-description: How a coding agent writes the shell commands it runs so a human can read them at a glance. Multi-step commands open with a goal line and read as commented narration, one step per line, with remote work in heredoc scripts; their output is labeled, filtered to what matters and keeps failures and exit codes visible. It changes how commands are written, not what the agent does, and adds no summaries to replies. Use this for every shell command, for the whole session, including short status checks and routine steps, even when nobody has mentioned it.
+description: How a coding agent writes the shell commands it runs so a human can read them at a glance. Commands read as commented narration, one step per line, with remote work in heredoc scripts; their output is labeled, filtered to what matters and keeps failures and exit codes visible. It changes how commands are written, not what the agent does, and adds no summaries to replies. Use this for every shell command, for the whole session, including short status checks and routine steps, even when nobody has mentioned it.
 ---
 
 # Legible
@@ -15,8 +15,8 @@ Apply it for the whole session. The usual failure is drift: quick status checks 
 
 ## 1. Write shell commands as narration
 
-- **Open with the goal, set off by rules.** When a command has more than one step, it starts with a `# Goal:` comment between two comment lines of `─`, each about as long as the goal line, so the goal stands out from the step comments (see the example below). The goal is one sentence saying what the whole command is for, as an outcome a person cares about, not a list of the steps. The step comments say how; the goal says why the command exists, so a reader who stops there still knows what it was for.
-- **Keep short commands short.** A step is an action with its own purpose; the `echo` lines that print its result belong to it. A single step, such as one check or one read, gets a one-line comment saying what it is for, with no goal banner and no numbering.
+- **Say what a long command is for, only when its steps don't.** Numbered step comments usually make the purpose plain. When they don't, as in a long remote script, the first line is a `# Goal:` comment saying in one sentence what the whole command is for, as an outcome a person cares about, followed by a blank line. Don't box it in rule lines: interfaces often print the first line after the tool's name, which pushes a rule out of line with the rest.
+- **Keep short commands short.** A step is an action with its own purpose; the `echo` lines that print its result belong to it. A single step, such as one check or one read, gets a one-line comment saying what it is for, with no numbering.
 - **Comment every step.** A short `#` line above each step says what it does and why. Someone reading only the comments should understand the plan. Comment the steps inside heredocs and inline scripts you run too; a heredoc that writes a file is code you save, so it follows the project's conventions instead. Where shell syntax decides what runs, say it in words: "If the copy worked" for a trailing `&&`, "detached" for a trailing `&`.
 - **Leave a blank line between sections.** Put an empty line before each commented step or section, including the first one inside a heredoc, so every comment visibly heads its own block.
 - **Number the steps** when a command has three or more, so the comments read as a plan.
@@ -41,18 +41,16 @@ Apply it for the whole session. The usual failure is drift: quick status checks 
 
 Before sending a command, check:
 
-1. Does every multi-step command open with a `# Goal:` line between rules, and does every step carry a comment? Did a single-step command get a banner it doesn't need?
+1. Does every step carry a comment, numbered when there are three or more? If the steps don't make a long command's purpose plain, does it open with a `# Goal:` line?
 2. Did any remote or multi-step command go out as a quoted one-liner? If so, use a heredoc instead.
 3. Does every exit code I print belong to the command it names, not to a filter after it?
 
 ## Example
 
-The goal between rules, numbered and commented steps, the host named once, lines broken where the meaning changes, a heredoc whose comment says where it runs, and labeled output.
+A `# Goal:` line (the command runs remote steps, so they alone don't say what it is for), numbered and commented steps, the host named once, lines broken where the meaning changes, a heredoc whose comment says where it runs, and labeled output.
 
 ```bash
-# ─────────────────────────────────────────────────────────────────
 # Goal: start training on the GPU machine and check it runs cleanly
-# ─────────────────────────────────────────────────────────────────
 
 # The GPU machine
 HOST=gpu-box
